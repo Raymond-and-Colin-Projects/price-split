@@ -1,50 +1,33 @@
 @import "tailwindcss";
+@import "@heroui/styles";
+@import "./themes/price-split.css";
 
-:root {
-  --background: #f8fafc;
-  --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --foreground: #09090b;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --accent: #059669;
-  --accent-soft: #ecfdf5;
-  --danger: #e11d48;
-  --danger-soft: #fff1f2;
-}
+@custom-variant dark {
+  &:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #09090b;
-    --surface: #121215;
-    --surface-subtle: #1c1c21;
-    --foreground: #fafafa;
-    --muted: #a1a1aa;
-    --border: #27272a;
-    --accent: #10b981;
-    --accent-soft: #064e3b;
-    --danger: #fb7185;
-    --danger-soft: #4c0519;
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *, [data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
   }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
-html,
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-tap-highlight-color: transparent;
+@layer base {
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 .tabular-nums {
@@ -53,6 +36,10 @@ body {
 
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
 .no-scrollbar::-webkit-scrollbar {

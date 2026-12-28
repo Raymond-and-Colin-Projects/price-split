@@ -1,0 +1,312 @@
+@layer base {
+  :root,
+  .light,
+  [data-theme="light"] {
+    color-scheme: light;
+
+    --radius: 0.5rem;
+    --field-radius: 0.75rem;
+    --field-border-width: 1px;
+
+    --background: #f8fafc;
+    --foreground: #09090b;
+
+    --surface: #ffffff;
+    --surface-foreground: #09090b;
+    --surface-subtle: #f1f5f9;
+    --surface-secondary: #f1f5f9;
+    --surface-secondary-foreground: #09090b;
+    --surface-tertiary: #e2e8f0;
+    --surface-tertiary-foreground: #09090b;
+
+    --overlay: #ffffff;
+    --overlay-foreground: #09090b;
+
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --separator: #e2e8f0;
+
+    --default: #f1f5f9;
+    --default-foreground: #09090b;
+
+    --accent: #047857;
+    --accent-foreground: #ffffff;
+
+    --success: #047857;
+    --success-foreground: #ffffff;
+
+    --warning: #f59e0b;
+    --warning-foreground: #09090b;
+
+    --danger: #e11d48;
+    --danger-foreground: #ffffff;
+
+    --segment: #ffffff;
+    --segment-foreground: #09090b;
+
+    --field-background: #ffffff;
+    --field-foreground: #09090b;
+    --field-placeholder: #64748b;
+    --field-border: #e2e8f0;
+
+    --focus: var(--accent);
+    --link: var(--foreground);
+    --backdrop: rgba(9, 9, 11, 0.45);
+
+    --surface-hover: color-mix(in oklab, var(--surface) 94%, var(--surface-foreground) 6%);
+    --background-secondary: #f1f5f9;
+    --background-tertiary: #e2e8f0;
+    --background-inverse: var(--foreground);
+
+    --default-hover: color-mix(in oklab, var(--default) 94%, var(--default-foreground) 6%);
+    --accent-hover: #065f46;
+    --success-hover: #065f46;
+    --warning-hover: #d97706;
+    --danger-hover: #be123c;
+
+    --field-hover: color-mix(in oklab, var(--field-background) 97%, var(--field-foreground) 3%);
+    --field-focus: var(--field-background);
+    --field-border-hover: #cbd5e1;
+    --field-border-focus: var(--accent);
+
+    --default-soft: color-mix(in oklab, var(--default) 60%, transparent);
+    --default-soft-foreground: var(--default-foreground);
+    --default-soft-hover: color-mix(in oklab, var(--default) 80%, transparent);
+
+    --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+    --fill-hover: color-mix(in oklab, var(--foreground) 7.5%, transparent);
+
+    --accent-soft: #ecfdf5;
+    --accent-soft-foreground: #065f46;
+    --accent-soft-hover: #d1fae5;
+
+    --success-soft: #ecfdf5;
+    --success-soft-foreground: #065f46;
+    --success-soft-hover: #d1fae5;
+
+    --danger-soft: #fff1f2;
+    --danger-soft-foreground: #be123c;
+    --danger-soft-hover: #ffe4e6;
+
+    --warning-soft: #fffbeb;
+    --warning-soft-foreground: #b45309;
+    --warning-soft-hover: #fef3c7;
+
+    --separator-secondary: color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%);
+    --separator-tertiary: color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%);
+
+    --border-secondary: #cbd5e1;
+    --border-tertiary: #94a3b8;
+
+    --surface-shadow: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+    --overlay-shadow: 0 2px 8px 0 rgba(15, 23, 42, 0.08), 0 14px 28px 0 rgba(15, 23, 42, 0.12);
+    --field-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --radius: 0.5rem;
+    --field-radius: 0.75rem;
+    --field-border-width: 1px;
+
+    --background: #09090b;
+    --foreground: #fafafa;
+
+    --surface: #121215;
+    --surface-foreground: #fafafa;
+    --surface-subtle: #1c1c21;
+    --surface-secondary: #1c1c21;
+    --surface-secondary-foreground: #fafafa;
+    --surface-tertiary: #27272a;
+    --surface-tertiary-foreground: #fafafa;
+
+    --overlay: #18181b;
+    --overlay-foreground: #fafafa;
+
+    --muted: #a1a1aa;
+    --border: #27272a;
+    --separator: #27272a;
+
+    --default: #27272a;
+    --default-foreground: #fafafa;
+
+    --accent: #10b981;
+    --accent-foreground: #09090b;
+
+    --success: #10b981;
+    --success-foreground: #09090b;
+
+    --warning: #fbbf24;
+    --warning-foreground: #09090b;
+
+    --danger: #fb7185;
+    --danger-foreground: #09090b;
+
+    --segment: #27272a;
+    --segment-foreground: #fafafa;
+
+    --field-background: #18181b;
+    --field-foreground: #fafafa;
+    --field-placeholder: #a1a1aa;
+    --field-border: #27272a;
+
+    --focus: var(--accent);
+    --link: var(--foreground);
+    --backdrop: rgba(0, 0, 0, 0.65);
+
+    --surface-hover: color-mix(in oklab, var(--surface) 92%, var(--surface-foreground) 8%);
+    --background-secondary: #121215;
+    --background-tertiary: #1c1c21;
+    --background-inverse: var(--foreground);
+
+    --default-hover: #3f3f46;
+    --accent-hover: #34d399;
+    --success-hover: #34d399;
+    --warning-hover: #fcd34d;
+    --danger-hover: #fda4af;
+
+    --field-hover: #1f1f24;
+    --field-focus: var(--field-background);
+    --field-border-hover: #3f3f46;
+    --field-border-focus: var(--accent);
+
+    --default-soft: color-mix(in oklab, var(--default) 55%, transparent);
+    --default-soft-foreground: var(--default-foreground);
+    --default-soft-hover: color-mix(in oklab, var(--default) 75%, transparent);
+
+    --fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+    --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+
+    --accent-soft: color-mix(in oklab, #10b981 16%, transparent);
+    --accent-soft-foreground: #34d399;
+    --accent-soft-hover: color-mix(in oklab, #10b981 24%, transparent);
+
+    --success-soft: color-mix(in oklab, #10b981 16%, transparent);
+    --success-soft-foreground: #34d399;
+    --success-soft-hover: color-mix(in oklab, #10b981 24%, transparent);
+
+    --danger-soft: color-mix(in oklab, #fb7185 16%, transparent);
+    --danger-soft-foreground: #fda4af;
+    --danger-soft-hover: color-mix(in oklab, #fb7185 24%, transparent);
+
+    --warning-soft: color-mix(in oklab, #fbbf24 16%, transparent);
+    --warning-soft-foreground: #fcd34d;
+    --warning-soft-hover: color-mix(in oklab, #fbbf24 24%, transparent);
+
+    --separator-secondary: #3f3f46;
+    --separator-tertiary: #52525b;
+
+    --border-secondary: #3f3f46;
+    --border-tertiary: #52525b;
+
+    --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --overlay-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 16px 32px 0 rgba(0, 0, 0, 0.55);
+    --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light):not([data-theme="light"]) {
+      color-scheme: dark;
+
+      --radius: 0.5rem;
+      --field-radius: 0.75rem;
+      --field-border-width: 1px;
+
+      --background: #09090b;
+      --foreground: #fafafa;
+
+      --surface: #121215;
+      --surface-foreground: #fafafa;
+      --surface-subtle: #1c1c21;
+      --surface-secondary: #1c1c21;
+      --surface-secondary-foreground: #fafafa;
+      --surface-tertiary: #27272a;
+      --surface-tertiary-foreground: #fafafa;
+
+      --overlay: #18181b;
+      --overlay-foreground: #fafafa;
+
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --separator: #27272a;
+
+      --default: #27272a;
+      --default-foreground: #fafafa;
+
+      --accent: #10b981;
+      --accent-foreground: #09090b;
+
+      --success: #10b981;
+      --success-foreground: #09090b;
+
+      --warning: #fbbf24;
+      --warning-foreground: #09090b;
+
+      --danger: #fb7185;
+      --danger-foreground: #09090b;
+
+      --segment: #27272a;
+      --segment-foreground: #fafafa;
+
+      --field-background: #18181b;
+      --field-foreground: #fafafa;
+      --field-placeholder: #a1a1aa;
+      --field-border: #27272a;
+
+      --focus: var(--accent);
+      --link: var(--foreground);
+      --backdrop: rgba(0, 0, 0, 0.65);
+
+      --surface-hover: color-mix(in oklab, var(--surface) 92%, var(--surface-foreground) 8%);
+      --background-secondary: #121215;
+      --background-tertiary: #1c1c21;
+      --background-inverse: var(--foreground);
+
+      --default-hover: #3f3f46;
+      --accent-hover: #34d399;
+      --success-hover: #34d399;
+      --warning-hover: #fcd34d;
+      --danger-hover: #fda4af;
+
+      --field-hover: #1f1f24;
+      --field-focus: var(--field-background);
+      --field-border-hover: #3f3f46;
+      --field-border-focus: var(--accent);
+
+      --default-soft: color-mix(in oklab, var(--default) 55%, transparent);
+      --default-soft-foreground: var(--default-foreground);
+      --default-soft-hover: color-mix(in oklab, var(--default) 75%, transparent);
+
+      --fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+
+      --accent-soft: color-mix(in oklab, #10b981 16%, transparent);
+      --accent-soft-foreground: #34d399;
+      --accent-soft-hover: color-mix(in oklab, #10b981 24%, transparent);
+
+      --success-soft: color-mix(in oklab, #10b981 16%, transparent);
+      --success-soft-foreground: #34d399;
+      --success-soft-hover: color-mix(in oklab, #10b981 24%, transparent);
+
+      --danger-soft: color-mix(in oklab, #fb7185 16%, transparent);
+      --danger-soft-foreground: #fda4af;
+      --danger-soft-hover: color-mix(in oklab, #fb7185 24%, transparent);
+
+      --warning-soft: color-mix(in oklab, #fbbf24 16%, transparent);
+      --warning-soft-foreground: #fcd34d;
+      --warning-soft-hover: color-mix(in oklab, #fbbf24 24%, transparent);
+
+      --separator-secondary: #3f3f46;
+      --separator-tertiary: #52525b;
+
+      --border-secondary: #3f3f46;
+      --border-tertiary: #52525b;
+
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 16px 32px 0 rgba(0, 0, 0, 0.55);
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+  }
+}

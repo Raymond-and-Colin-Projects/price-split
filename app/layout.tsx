@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { BottomNav } from "@/components/bottom-nav";
-import { ToastProvider } from "@/components/toast-provider";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,16 +28,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <body className="min-h-dvh bg-background text-foreground">
-        <ToastProvider>
-          <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background sm:border-x sm:border-zinc-200/70 sm:dark:border-zinc-800/70">
+        <Providers>
+          <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background sm:border-x sm:border-border/70">
             <div className="flex-1">{children}</div>
             <Suspense fallback={null}>
               <BottomNav />
             </Suspense>
           </div>
-        </ToastProvider>
+        </Providers>
       </body>
     </html>
   );

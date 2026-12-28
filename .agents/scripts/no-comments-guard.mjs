@@ -699,20 +699,335 @@ export function evaluateToolCall(toolCall, workspaceDir) {
   return { allowed: true, violations: [] };
 }
 
-function runGit(args, cwd) {
+const ZERO_GIT_SHA = /^0{40}(?:0{24})?$/;
+const FULL_HEX_GIT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
+const ROOT_PARENT_BASE_REFS = new Set(["HEAD~1", "HEAD^", "HEAD^1"]);
+const FALLBACK_EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
+function formatGitError(err) {
+  if (err && typeof err === "object") {
+    const stderr = typeof err.stderr === "string" ? err.stderr.trim() : "";
+    if (stderr) {
+      return stderr;
+    }
+    if (err instanceof Error) {
+      return err.message;
+    }
+  }
+  return String(err);
+}
+
+function runGit(args, cwd, input) {
   return execFileSync("git", args, {
     cwd,
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
+    ...(input === undefined ? {} : { input }),
   });
 }
 
-function getHeadFileContent(relPath, repoRoot) {
+function getGitFileContent(ref, relPath, repoRoot) {
   try {
-    return runGit(["show", `HEAD:${relPath}`], repoRoot);
+    return runGit(["show", `${ref}:${relPath}`], repoRoot);
   } catch {
-    return "";
+    return null;
   }
+}
+
+function readGitBlobStrict(ref, relPath, repoRoot) {
+  try {
+    return runGit(["show", `${ref}:${relPath}`], repoRoot);
+  } catch (err) {
+    throw new Error(
+      `Failed to read git blob "${ref}:${relPath}": ${formatGitError(err)}`,
+    );
+  }
+}
+
+function getHeadFileContent(relPath, repoRoot) {
+  return getGitFileContent("HEAD", relPath, repoRoot) ?? "";
+}
+
+function resolveGitTopLevel(cwd) {
+  let topLevel = "";
+  try {
+    topLevel = runGit(["rev-parse", "--show-toplevel"], cwd).trim();
+  } catch (err) {
+    throw new Error(
+      `Failed to resolve git repository root from "${cwd}": ${formatGitError(err)}`,
+    );
+  }
+  if (!topLevel) {
+    throw new Error(`Failed to resolve git repository root from "${cwd}".`);
+  }
+  return topLevel;
+}
+
+function tryResolveCommit(repoRoot, ref) {
+  if (typeof ref !== "string") {
+    return null;
+  }
+  const trimmed = ref.trim();
+  if (!trimmed || trimmed.startsWith("-") || ZERO_GIT_SHA.test(trimmed)) {
+    return null;
+  }
+  try {
+    return runGit(
+      ["rev-parse", "--verify", "--quiet", `${trimmed}^{commit}`],
+      repoRoot,
+    ).trim();
+  } catch {
+    return null;
+  }
+}
+
+function resolveCommitStrict(repoRoot, ref, label) {
+  if (typeof ref !== "string") {
+    throw new Error(`Invalid ${label} ref: expected a non-empty string.`);
+  }
+  const trimmed = ref.trim();
+  if (!trimmed || trimmed.startsWith("-")) {
+    throw new Error(`Invalid ${label} ref: ${JSON.stringify(ref)}.`);
+  }
+  try {
+    const sha = runGit(
+      ["rev-parse", "--verify", "--quiet", `${trimmed}^{commit}`],
+      repoRoot,
+    ).trim();
+    if (!sha) {
+      throw new Error(`Unable to resolve ${label} ref "${trimmed}" to a commit.`);
+    }
+    return sha;
+  } catch (err) {
+    throw new Error(
+      `Unable to resolve ${label} ref "${trimmed}" to a commit: ${formatGitError(err)}`,
+    );
+  }
+}
+
+function tryMergeBase(repoRoot, baseSha, headSha) {
+  try {
+    return runGit(["merge-base", baseSha, headSha], repoRoot).trim();
+  } catch {
+    return null;
+  }
+}
+
+function getEmptyTreeSha(repoRoot) {
+  try {
+    const sha = runGit(
+      ["hash-object", "-t", "tree", "--stdin"],
+      repoRoot,
+      "",
+    ).trim();
+    return sha || FALLBACK_EMPTY_TREE_SHA;
+  } catch {
+    return FALLBACK_EMPTY_TREE_SHA;
+  }
+}
+
+function isRegularFileInTree(repoRoot, ref, relPath) {
+  let line = "";
+  try {
+    line = runGit(
+      ["ls-tree", "--full-tree", "-z", ref, "--", relPath],
+      repoRoot,
+    );
+  } catch (err) {
+    throw new Error(
+      `Failed to inspect git tree entry "${ref}:${relPath}": ${formatGitError(err)}`,
+    );
+  }
+  return line.startsWith("100");
+}
+
+function resolveComparisonBase(repoRoot, baseRef, headSha) {
+  const trimmedBase = typeof baseRef === "string" ? baseRef.trim() : "";
+  if (!trimmedBase || trimmedBase.startsWith("-")) {
+    throw new Error(`Invalid base ref: ${JSON.stringify(baseRef)}.`);
+  }
+
+  if (ZERO_GIT_SHA.test(trimmedBase)) {
+    const parentSha = tryResolveCommit(repoRoot, `${headSha}~1`);
+    if (parentSha) {
+      console.error(
+        `Warning: base ref "${trimmedBase}" is an all-zero null SHA; falling back to parent commit ${parentSha}.`,
+      );
+      return {
+        baseTree: parentSha,
+        isEmptyTree: false,
+      };
+    }
+    console.error(
+      `Warning: base ref "${trimmedBase}" is an all-zero null SHA and HEAD has no parent; falling back to empty tree.`,
+    );
+    return {
+      baseTree: getEmptyTreeSha(repoRoot),
+      isEmptyTree: true,
+    };
+  }
+
+  const resolvedBase = tryResolveCommit(repoRoot, trimmedBase);
+  if (resolvedBase) {
+    const mergeBase = tryMergeBase(repoRoot, resolvedBase, headSha);
+    if (mergeBase) {
+      return {
+        baseTree: mergeBase,
+        isEmptyTree: false,
+      };
+    }
+    console.error(
+      `Warning: no common merge-base between "${trimmedBase}" and ${headSha}; falling back to direct diff ${resolvedBase}..${headSha}.`,
+    );
+    return {
+      baseTree: resolvedBase,
+      isEmptyTree: false,
+    };
+  }
+
+  if (FULL_HEX_GIT_SHA.test(trimmedBase)) {
+    const parentSha = tryResolveCommit(repoRoot, `${headSha}~1`);
+    if (parentSha) {
+      console.error(
+        `Warning: base commit "${trimmedBase}" is unavailable locally; falling back to parent commit ${parentSha}.`,
+      );
+      return {
+        baseTree: parentSha,
+        isEmptyTree: false,
+      };
+    }
+    console.error(
+      `Warning: base commit "${trimmedBase}" is unavailable locally and HEAD has no parent; falling back to empty tree.`,
+    );
+    return {
+      baseTree: getEmptyTreeSha(repoRoot),
+      isEmptyTree: true,
+    };
+  }
+
+  if (ROOT_PARENT_BASE_REFS.has(trimmedBase)) {
+    const parentSha = tryResolveCommit(repoRoot, `${headSha}~1`);
+    if (!parentSha) {
+      console.error(
+        `Warning: base ref "${trimmedBase}" does not exist because HEAD has no parent; falling back to empty tree.`,
+      );
+      return {
+        baseTree: getEmptyTreeSha(repoRoot),
+        isEmptyTree: true,
+      };
+    }
+  }
+
+  throw new Error(
+    `Unable to resolve base ref "${trimmedBase}". Ensure the ref exists locally (for example, fetch full history with fetch-depth: 0).`,
+  );
+}
+
+function parseNameStatusEntries(diffOutput) {
+  if (!diffOutput) {
+    return [];
+  }
+  const tokens = diffOutput.split("\0");
+  if (tokens.length > 0 && tokens[tokens.length - 1] === "") {
+    tokens.pop();
+  }
+  const entries = [];
+  for (let i = 0; i < tokens.length; ) {
+    const status = tokens[i];
+    if (!status) {
+      i += 1;
+      continue;
+    }
+    const code = status[0];
+    if (code === "R" || code === "C") {
+      const oldPath = tokens[i + 1];
+      const newPath = tokens[i + 2];
+      i += 3;
+      if (oldPath && newPath) {
+        entries.push({ status: code, oldPath, newPath });
+      }
+    } else {
+      const filePath = tokens[i + 1];
+      i += 2;
+      if (filePath) {
+        entries.push({ status: code, oldPath: filePath, newPath: filePath });
+      }
+    }
+  }
+  return entries;
+}
+
+export function scanGitRefDiff(repoRoot, baseRef, headRef = "HEAD") {
+  const resolvedRoot = path.resolve(repoRoot || process.cwd());
+  const gitTopLevel = resolveGitTopLevel(resolvedRoot);
+  const headSha = resolveCommitStrict(gitTopLevel, headRef, "head");
+
+  const { baseTree, isEmptyTree } = resolveComparisonBase(
+    gitTopLevel,
+    baseRef,
+    headSha,
+  );
+
+  let diffOutput = "";
+  try {
+    diffOutput = runGit(
+      [
+        "diff",
+        "--name-status",
+        "-z",
+        "-M",
+        "--no-ext-diff",
+        baseTree,
+        headSha,
+        "--",
+      ],
+      gitTopLevel,
+    );
+  } catch (err) {
+    throw new Error(
+      `Failed to compute git diff between "${baseTree}" and "${headSha}": ${formatGitError(err)}`,
+    );
+  }
+
+  const entries = parseNameStatusEntries(diffOutput);
+  const results = [];
+
+  for (const entry of entries) {
+    if (entry.status === "D") {
+      continue;
+    }
+
+    if (!isCodebaseFile(entry.newPath)) {
+      continue;
+    }
+
+    if (!isRegularFileInTree(gitTopLevel, headSha, entry.newPath)) {
+      continue;
+    }
+
+    const afterText = readGitBlobStrict(headSha, entry.newPath, gitTopLevel);
+
+    let beforeText = "";
+    const comparesAgainstBase =
+      entry.status === "M" || entry.status === "R" || entry.status === "T";
+    if (
+      !isEmptyTree &&
+      comparesAgainstBase &&
+      isCodebaseFile(entry.oldPath) &&
+      (entry.status !== "T" ||
+        isRegularFileInTree(gitTopLevel, baseTree, entry.oldPath))
+    ) {
+      beforeText = readGitBlobStrict(baseTree, entry.oldPath, gitTopLevel);
+    }
+
+    const violations = findAddedComments(entry.newPath, beforeText, afterText);
+    if (violations.length > 0) {
+      results.push({ filePath: entry.newPath, violations });
+    }
+  }
+
+  return results;
 }
 
 export function scanGitWorkingTree(repoRoot) {
@@ -777,11 +1092,32 @@ export function formatViolationSummary(filePath, violations) {
   return `${filePath} (${details}${extra})`;
 }
 
+function parseBaseRefArg(args) {
+  if (args.length === 2 && args[0] === "--base") {
+    const value = args[1].trim();
+    if (!value || value.startsWith("-")) {
+      return { present: true, valid: false, baseRef: "" };
+    }
+    return { present: true, valid: true, baseRef: value };
+  }
+  if (args.length === 1 && args[0].startsWith("--base=")) {
+    const value = args[0].slice("--base=".length).trim();
+    if (!value || value.startsWith("-")) {
+      return { present: true, valid: false, baseRef: "" };
+    }
+    return { present: true, valid: true, baseRef: value };
+  }
+  if (args[0] === "--base" || args[0]?.startsWith("--base=")) {
+    return { present: true, valid: false, baseRef: "" };
+  }
+  return { present: false, valid: false, baseRef: "" };
+}
+
 function runCli() {
   const args = process.argv.slice(2);
   const repoRoot = process.cwd();
 
-  if (args.includes("--diff") || args.length === 0) {
+  if (args.length === 0 || (args.length === 1 && args[0] === "--diff")) {
     const results = scanGitWorkingTree(repoRoot);
     if (results.length > 0) {
       console.error("No-code-comments guardrail failed:");
@@ -792,6 +1128,34 @@ function runCli() {
     }
     console.log("No-code-comments guardrail passed (0 added comments in working tree).");
     process.exit(0);
+  }
+
+  const baseArg = parseBaseRefArg(args);
+  if (baseArg.present) {
+    if (!baseArg.valid) {
+      console.error(
+        "Usage: node no-comments-guard.mjs [--diff | --base <git-ref> | --files <paths...>]",
+      );
+      process.exit(2);
+    }
+    try {
+      const results = scanGitRefDiff(repoRoot, baseArg.baseRef);
+      if (results.length > 0) {
+        console.error(`No-code-comments guardrail failed (base: ${baseArg.baseRef}):`);
+        for (const item of results) {
+          console.error(`  - ${formatViolationSummary(item.filePath, item.violations)}`);
+        }
+        process.exit(1);
+      }
+      console.log(
+        `No-code-comments guardrail passed (0 added comments since ${baseArg.baseRef}).`,
+      );
+      process.exit(0);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`No-code-comments guardrail error: ${message}`);
+      process.exit(2);
+    }
   }
 
   if (args[0] === "--files") {
@@ -812,7 +1176,9 @@ function runCli() {
     process.exit(failed ? 1 : 0);
   }
 
-  console.error("Usage: node no-comments-guard.mjs [--diff | --files <paths...>]");
+  console.error(
+    "Usage: node no-comments-guard.mjs [--diff | --base <git-ref> | --files <paths...>]",
+  );
   process.exit(2);
 }
 

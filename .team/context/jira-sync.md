@@ -20,16 +20,18 @@
 
 ## Status Mapping
 
-| Local Board Status (`.team/tasks/BOARD.md`) | Jira Status (verify transitions via `twg` before mutating) |
+Verified `PS` board transitions (`twg jira workitem transition`): `11` (`To Do`), `21` (`In Progress`), `31` (`Done`).
+
+| Local Board Status (`.team/tasks/BOARD.md`) | Jira Status (Transition ID) |
 | :--- | :--- |
-| `BACKLOG` | To Do |
-| `IN_PROGRESS` | In Progress |
-| `IN_REVIEW` | In Review (or In Progress if board has 3 columns) |
-| `CHANGES_REQUESTED` | In Progress |
-| `IN_TESTING` | In Progress / QA |
-| `DOCS_PENDING` | In Progress / In Review |
-| `BLOCKED` | Flagged / Blocked |
-| `DONE` | Done |
+| `BACKLOG` | To Do (`11`) |
+| `IN_PROGRESS` | In Progress (`21`) |
+| `IN_REVIEW` | In Progress (`21`) |
+| `CHANGES_REQUESTED` | In Progress (`21`) |
+| `IN_TESTING` | In Progress (`21`) |
+| `DOCS_PENDING` | In Progress (`21`) |
+| `BLOCKED` | To Do (`11`) / Flagged |
+| `DONE` | Done (`31`) |
 
 ## Lead Planner CLI Commands
 

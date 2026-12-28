@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Price Split
 
-## Getting Started
+Mobile-first live table bill-splitting and running net IOU tracker. Scan a QR code or enter a 6-character code at the table, tap what you ordered in real time, scan paper receipts with Gemini OCR, calculate exact integer-cent splits (itemized, equal, or custom), and track who owes whom across sessions.
 
-First, run the development server:
+## Tech Stack
+
+- **Framework**: Next.js `16.5.1` (App Router, `proxy.ts` request proxy, `cacheComponents: true`) with React `19.3.1` and TypeScript `5`
+- **UI & Styling**: Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), HeroUI v3 (`@heroui/react@^3.2.9`, `@heroui/styles@^3.2.9`), `next-themes@^0.4.6`, `lucide-react`, `qrcode.react`, `jsqr`
+- **Backend & Data**: Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with Postgres schema, RLS policies, Realtime, and atomic RPCs in `supabase/migrations/`
+- **Receipt OCR**: Google Gemini (`@google/genai`) via `POST /api/receipts/parse`
+- **Validation & Testing**: `zod`, `vitest` (`5.1.2`), `eslint` (`10`, `eslint-config-next`)
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js `22+` and `npm`
+- A Supabase project with the sequential SQL migrations in `supabase/migrations/` applied (`0001_initial_schema.sql`, `0002_harden_read_rpcs_invoker.sql`)
+- *(Optional)* A Google Gemini API key for receipt photo parsing
+
+### Configure Environment
+
+Copy `.env.example` to `.env.local` and fill in your credentials:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Required | Purpose |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable/anon key |
+| `GEMINI_API_KEY` | Optional | Server-only API key for `POST /api/receipts/parse` (manual entry still works if unset) |
+| `GEMINI_OCR_MODEL` | Optional | Gemini model override (defaults to `gemini-2.5-flash`) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Install & Run
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm ci
+npm run dev
+```
 
-## Learn More
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Build the production Next.js bundle |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the Vitest unit and integration test suite (`vitest run`) |
+| `npm run check:no-comments` | Verify zero added code comments in uncommitted working-tree changes (`--diff`) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Additional verification commands used in CI:
 
-## Deploy on Vercel
+```bash
+npx --no-install next typegen && npx --no-install tsc --noEmit
+node .agents/scripts/no-comments-guard.mjs --base <git-ref>
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Continuous Integration
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main` on `ubuntu-latest` with Node `22` and read-only `contents: read` permissions:
+
+1. **No added code comments** — `node .agents/scripts/no-comments-guard.mjs --base "$BASE_REF"` (with `fetch-depth: 0` full history)
+2. **Lint** — `npm run lint`
+3. **Typecheck** — `npx --no-install next typegen` + `npx --no-install tsc --noEmit`
+4. **Unit tests** — `npm test`
+5. **Production build** — `npm run build` using placeholder `NEXT_PUBLIC_SUPABASE_*` values (no repository secrets required)
+
+## Documentation
+
+- [Integration Notes](docs/integration-notes.md) — Environment variables, Supabase auth proxy & RPCs, receipt OCR contract, split engine, HeroUI v3 theming & providers, and CI/guardrail specifics
+- [Project Overview](.team/context/project-overview.md) — Full tech stack, codebase map, and verification commands
+- [Engineering Conventions](.team/context/conventions.md) — Guardrails, Next.js 16 rules, HeroUI v3 & theme conventions, and integer-cent domain standards
