@@ -25,7 +25,7 @@ You are the manager and Lead Planner for the dedicated engineering agent team on
    - Always dispatch `docs` after behavior or integration changes land so documentation matches reality.
 
 4. **Jira Tracking**
-   - Follow `.team/context/jira-sync.md` and the `twg` / `twg-jira` skills to mirror tasks, issues, and bugs in Jira (`raymondlin.atlassian.net`, project `PS`, board `PS board` #3).
+   - Follow `.team/context/jira-sync.md` and the `twg` / `twg-jira` skills to mirror tasks, issues, and bugs in Jira (project `PS`, using the locally authenticated `twg` default site).
    - Record Jira issue keys (e.g., `PS-1`) in `.team/tasks/BOARD.md`, `.team/tasks/TASK-NNN-<slug>.md`, and `.team/bugs/BUG-NNN-<slug>.md`.
    - Always inspect available transitions and field metadata before mutating Jira issues, and keep Jira statuses aligned with `.team/tasks/BOARD.md`.
 

@@ -2,14 +2,16 @@
 
 Maintained exclusively by the **Lead Planner**.
 
-- **Active Goal**: Add GitHub Actions CI (`TASK-001` / `PS-1`, Done) and HeroUI v3 foundation (`TASK-002` / `PS-2`, Done) + sequenced reference-backed UI redesign (`TASK-003`..`TASK-006` / `PS-3`..`PS-6`). See `.team/decisions/DEC-001-ci-and-ui-redesign-architecture.md`.
-- **Jira Sync**: Connected to `raymondlin.atlassian.net` — Project `PS` (`price-split`), Board `PS board` (#3) (see `.team/context/jira-sync.md`).
+- **Active Goal**: Deploy `price-split` to Vercel (`TASK-007` / `PS-7`, `TASK-008` / `PS-8`) and execute HeroUI reference-backed UI redesign Waves 1–4 (`TASK-003`..`TASK-006` / `PS-3`..`PS-6`). See `.team/decisions/DEC-001-ci-and-ui-redesign-architecture.md` and `.team/decisions/DEC-003-vercel-deployment-and-receipt-compression.md`.
+- **Jira Sync**: Connected to Jira project `PS` (`price-split`) via local `twg` default auth profile (see `.team/context/jira-sync.md`).
 
 ## Active Tasks
 
 | Task ID | Jira | Title | Owner | Depends On | Status | Review | Tests | Docs |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TASK-003` | `PS-3` | Redesign Wave 1: Live Table Split Room (`/s/[code]`) | `frontend` | `DEC-002` (Design refs) | `BLOCKED` | Pending | Pending | Pending |
+| `TASK-007` | `PS-7` | Harden receipt image compression & Vercel 4.5 MB payload guard | `frontend` / `backend` | None | `BACKLOG` | Pending | Pending | Pending |
+| `TASK-008` | `PS-8` | Configure Vercel CD deployment & Supabase migration workflow | `backend` | `TASK-001`, Vercel auth | `BACKLOG` | Pending | Pending | Pending |
+| `TASK-003` | `PS-3` | Redesign Wave 1: Live Table Split Room (`/s/[code]`) | `frontend` | `DEC-002` (Mobbin activation) | `BLOCKED` | Pending | Pending | Pending |
 | `TASK-004` | `PS-4` | Redesign Wave 2: Balances Dashboard, Landing & Bottom Nav (`/`) | `frontend` | `TASK-003` | `BACKLOG` | Pending | Pending | Pending |
 | `TASK-005` | `PS-5` | Redesign Wave 3: New Split, Receipt Scanner & Join Flows | `frontend` | `TASK-004` | `BACKLOG` | Pending | Pending | Pending |
 | `TASK-006` | `PS-6` | Redesign Wave 4: Friend Ledger, Sessions, Placeholder, Account & Login | `frontend` | `TASK-005` | `BACKLOG` | Pending | Pending | Pending |
@@ -24,7 +26,7 @@ Maintained exclusively by the **Lead Planner**.
 
 | Decision ID | Topic | Owner | Status |
 | :--- | :--- | :--- | :--- |
-| `DEC-002` | Design reference source for Waves 1–4 after Mobbin MCP paid-plan refusal | Lead Planner | `PROPOSED` |
+| `DEC-002` | Design reference source for Waves 1–4 (Mobbin subscription activation in progress) | Lead Planner | `PROPOSED` |
 
 ## Completed Tasks
 
