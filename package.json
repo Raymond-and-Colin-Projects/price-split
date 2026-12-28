@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:no-comments": "node .agents/scripts/no-comments-guard.mjs --diff"
   },
   "dependencies": {
     "@google/genai": "3.9.0",

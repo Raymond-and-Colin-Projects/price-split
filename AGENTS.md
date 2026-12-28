@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Agent Team & Guardrails
+
+- **Operating Model**: Read `.agents/rules/team-operating-model.md` and `.team/README.md`. The main agent is the **Lead Planner** coordinating five dedicated subagents in `.agents/agents/` (`frontend`, `backend`, `docs`, `reviewer`, `tester`) with shared state in `.team/`.
+- **Zero Code Comments**: Read `.agents/rules/no-code-comments.md`. No agent may write comments in codebase source files; enforced mechanically by `.agents/hooks.json` (`PreToolUse` and `Stop`) and verified with `npm run check:no-comments`.
