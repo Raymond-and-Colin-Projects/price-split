@@ -31,7 +31,7 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable/anon key |
 | `GEMINI_API_KEY` | Optional | Server-only API key for `POST /api/receipts/parse` (manual entry still works if unset) |
-| `GEMINI_OCR_MODEL` | Optional | Gemini model override (defaults to `gemini-2.5-flash`) |
+| `GEMINI_OCR_MODEL` | Optional | Gemini model override (defaults to `gemini-3.5-flash-lite`) |
 
 ### Install & Run
 

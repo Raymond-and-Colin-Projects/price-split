@@ -2,15 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RECEIPT_MAX_UPLOAD_BYTES } from "../lib/receipt-image";
 
 const getClaimsMock = vi.fn();
+const createClientMock = vi.fn();
 const generateContentMock = vi.fn();
 const googleGenAiConstructorSpy = vi.fn();
 
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: vi.fn(async () => ({
-    auth: {
-      getClaims: getClaimsMock,
-    },
-  })),
+  createClient: (...args: unknown[]) => createClientMock(...args),
 }));
 
 vi.mock("@google/genai", () => ({
@@ -60,11 +57,18 @@ function makeUploadRequest(file: File): Request {
 describe("POST /api/receipts/parse", () => {
   const originalApiKey = process.env.GEMINI_API_KEY;
   const originalModel = process.env.GEMINI_OCR_MODEL;
+  let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     process.env.GEMINI_API_KEY = "test-gemini-key";
     delete process.env.GEMINI_OCR_MODEL;
+    createClientMock.mockResolvedValue({
+      auth: {
+        getClaims: getClaimsMock,
+      },
+    });
     getClaimsMock.mockResolvedValue({
       data: { claims: { sub: "user-123" } },
     });
@@ -74,6 +78,7 @@ describe("POST /api/receipts/parse", () => {
   });
 
   afterEach(() => {
+    consoleErrorSpy.mockRestore();
     if (originalApiKey === undefined) {
       delete process.env.GEMINI_API_KEY;
     } else {
@@ -243,7 +248,9 @@ describe("POST /api/receipts/parse", () => {
     expect(generateContentMock).toHaveBeenCalledTimes(1);
 
     const callArg = generateContentMock.mock.calls[0]?.[0];
-    expect(callArg.model).toBe("gemini-2.5-flash");
+    expect(callArg.model).toBe("gemini-3.5-flash-lite");
+    expect(callArg.config.thinkingConfig).toBeUndefined();
+    expect("thinkingConfig" in callArg.config).toBe(false);
     expect(callArg.contents[0].parts[1].inlineData).toEqual({
       mimeType: "image/jpeg",
       data: Buffer.from(bytes).toString("base64"),
@@ -289,6 +296,21 @@ describe("POST /api/receipts/parse", () => {
     expect(callArg.contents[0].parts[1].inlineData.mimeType).toBe("image/heic");
   });
 
+  it("includes thinkingConfig when GEMINI_OCR_MODEL is overridden to a 2.5 model", async () => {
+    process.env.GEMINI_OCR_MODEL = "gemini-2.5-flash";
+    const jpegFile = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+
+    const res = await POST(makeUploadRequest(jpegFile));
+    expect(res.status).toBe(200);
+    expect(generateContentMock).toHaveBeenCalledTimes(1);
+
+    const callArg = generateContentMock.mock.calls[0]?.[0];
+    expect(callArg.model).toBe("gemini-2.5-flash");
+    expect(callArg.config.thinkingConfig).toEqual({ thinkingBudget: 0 });
+  });
+
   it("returns 429 with RATE_LIMITED when Gemini throws quota or 429 error", async () => {
     generateContentMock.mockRejectedValueOnce(
       new Error("429 RESOURCE_EXHAUSTED: Quota exceeded"),
@@ -302,6 +324,147 @@ describe("POST /api/receipts/parse", () => {
 
     expect(res.status).toBe(429);
     expect(body.code).toBe("RATE_LIMITED");
+  });
+
+  it("returns 429 with RATE_LIMITED when Gemini rejects with numeric status 429", async () => {
+    const rateLimitError = Object.assign(new Error("Too many requests"), {
+      status: 429,
+    });
+    generateContentMock.mockRejectedValueOnce(rateLimitError);
+
+    const file = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+    const res = await POST(makeUploadRequest(file));
+    const body = await res.json();
+
+    expect(res.status).toBe(429);
+    expect(body.code).toBe("RATE_LIMITED");
+  });
+
+  it("returns 503 with MODEL_UNAVAILABLE when Gemini rejects with status 404 or retired model message", async () => {
+    const notFoundError = Object.assign(new Error("Not found"), { status: 404 });
+    generateContentMock.mockRejectedValueOnce(notFoundError);
+
+    const file1 = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+    const res404 = await POST(makeUploadRequest(file1));
+    const body404 = await res404.json();
+
+    expect(res404.status).toBe(503);
+    expect(body404.code).toBe("MODEL_UNAVAILABLE");
+
+    generateContentMock.mockRejectedValueOnce(
+      new Error("models/gemini-2.5-flash is no longer available"),
+    );
+
+    const file2 = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+    const resRetired = await POST(makeUploadRequest(file2));
+    const bodyRetired = await resRetired.json();
+
+    expect(resRetired.status).toBe(503);
+    expect(bodyRetired.code).toBe("MODEL_UNAVAILABLE");
+  });
+
+  it("returns 503 with INVALID_API_KEY when Gemini rejects with 401, 403, or invalid key 400", async () => {
+    const cases = [
+      Object.assign(new Error("Unauthorized"), { status: 401 }),
+      Object.assign(new Error("Forbidden"), { status: 403 }),
+      Object.assign(new Error("API key not valid. Please pass a valid API key."), {
+        status: 400,
+      }),
+    ];
+
+    for (const err of cases) {
+      generateContentMock.mockRejectedValueOnce(err);
+      const file = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+        type: "image/jpeg",
+      });
+      const res = await POST(makeUploadRequest(file));
+      const body = await res.json();
+
+      expect(res.status).toBe(503);
+      expect(body.code).toBe("INVALID_API_KEY");
+    }
+  });
+
+  it("returns 422 without MODEL_UNAVAILABLE or raw receipt text logging when Gemini returns non-JSON containing not found", async () => {
+    generateContentMock.mockResolvedValueOnce({ text: "Receipt is not found" });
+
+    const file = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+    const res = await POST(makeUploadRequest(file));
+    const body = await res.json();
+
+    expect(res.status).toBe(422);
+    expect(body.code).toBeUndefined();
+    expect(body.error).toContain("Could not parse this receipt image");
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    const serializedLog = JSON.stringify(consoleErrorSpy.mock.calls);
+    expect(serializedLog).not.toContain("Receipt is not found");
+  });
+
+  it("redacts literal GEMINI_API_KEY, query key parameters, and AIza keys in error logs", async () => {
+    const secretEnvKey = "my-custom-secret-key-xyz";
+    const querySecret = "query-secret-value-456";
+    const aizaKey = "AIzaSyD1234567890abcdef";
+    process.env.GEMINI_API_KEY = secretEnvKey;
+
+    generateContentMock.mockRejectedValueOnce(
+      new Error(
+        `Request to https://generativelanguage.googleapis.com/v1beta?key=${querySecret} failed for ${secretEnvKey} and ${aizaKey}`,
+      ),
+    );
+
+    const file = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+    const res = await POST(makeUploadRequest(file));
+    expect(res.status).toBe(422);
+
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    const loggedPayload = consoleErrorSpy.mock.calls[0]?.[1] as {
+      message?: string;
+    };
+    expect(loggedPayload?.message).toBeDefined();
+    expect(loggedPayload.message).not.toContain(secretEnvKey);
+    expect(loggedPayload.message).not.toContain(querySecret);
+    expect(loggedPayload.message).not.toContain(aizaKey);
+    expect(loggedPayload.message).toContain("[REDACTED]");
+  });
+
+  it("returns 500 when createClient or getClaims throws an error with status 401 or 404", async () => {
+    createClientMock.mockRejectedValueOnce(
+      Object.assign(new Error("Supabase auth error"), { status: 401 }),
+    );
+
+    const file1 = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+    const resCreate = await POST(makeUploadRequest(file1));
+    const bodyCreate = await resCreate.json();
+
+    expect(resCreate.status).toBe(500);
+    expect(bodyCreate.code).toBeUndefined();
+    expect(generateContentMock).not.toHaveBeenCalled();
+
+    getClaimsMock.mockRejectedValueOnce(
+      Object.assign(new Error("Session endpoint not found"), { status: 404 }),
+    );
+
+    const file2 = new File([new Uint8Array([1, 2, 3])], "receipt.jpg", {
+      type: "image/jpeg",
+    });
+    const resClaims = await POST(makeUploadRequest(file2));
+    const bodyClaims = await resClaims.json();
+
+    expect(resClaims.status).toBe(500);
+    expect(bodyClaims.code).toBeUndefined();
+    expect(generateContentMock).not.toHaveBeenCalled();
   });
 
   it("returns 422 when Gemini returns empty text", async () => {

@@ -9,7 +9,7 @@ Defined in `.env.example` (runtime secrets live in `.env.local`, gitignored):
 - `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable/anon key
 - `GEMINI_API_KEY` — Server-only key for receipt OCR (`app/api/receipts/parse/route.ts`)
-- `GEMINI_OCR_MODEL` — Optional Gemini model override (defaults to `gemini-2.5-flash`)
+- `GEMINI_OCR_MODEL` — Optional Gemini model override (defaults to `gemini-3.5-flash-lite`)
 
 ## Request Proxy & Authentication
 
@@ -34,15 +34,17 @@ Defined in `.env.example` (runtime secrets live in `.env.local`, gitignored):
   - Accepts `multipart/form-data` with field `image` (`File`), max `4 MB` (`RECEIPT_MAX_UPLOAD_BYTES = 4 * 1024 * 1024` bytes), leaving ~500 KB headroom for multipart boundaries and headers beneath Vercel's 4.5 MB Serverless Function request payload cap.
   - Infers MIME type via `inferReceiptMimeType(file.type, file.name)` and validates against `RECEIPT_ALLOWED_MIME_TYPES` (`image/jpeg`, `image/jpg`, `image/png`, `image/webp`, `image/heic`, `image/heif`).
   - Normalizes `image/jpg` to `image/jpeg` when passing `inlineData.mimeType` to `@google/genai`.
-  - Calls `@google/genai` (model from `GEMINI_OCR_MODEL`, defaulting to `gemini-2.5-flash`, with `thinkingConfig: { thinkingBudget: 0 }` on `2.5` models) using `RECEIPT_RESPONSE_JSON_SCHEMA` and normalizes output through `normalizeParsedReceipt` (`lib/receipt-parser.ts`).
-- **Response status codes & error shapes**:
+  - Calls `@google/genai` (model from `GEMINI_OCR_MODEL`, defaulting to `gemini-3.5-flash-lite`, with `thinkingConfig: { thinkingBudget: 0 }` on `2.5` models) using `RECEIPT_RESPONSE_JSON_SCHEMA` and normalizes output through `normalizeParsedReceipt` (`lib/receipt-parser.ts`).
+- **Response status codes, error shapes & logging**:
   - `200` — `{ receipt: NormalizedReceipt }`
   - `400` — Invalid multipart form data, missing `image` field, empty file (`file.size === 0`, `code: "EMPTY_IMAGE"`), or unsupported/unknown MIME type (echoed MIME truncated to 64 characters).
   - `401` — Unauthenticated session (`{ error: "Please start a session before scanning a receipt." }`).
   - `413` — File exceeds `4 MB` (`{ error: "Image must be under 4 MB.", code: "PAYLOAD_TOO_LARGE" }`).
-  - `422` — Empty Gemini response or unparseable receipt (`{ error: string }`).
+  - `422` — Empty Gemini response, non-quota/non-config Gemini request failure, or unparseable receipt (`{ error: string }`).
   - `429` — Gemini rate limit or quota exhaustion (`code: "RATE_LIMITED"`).
-  - `503` — Missing `GEMINI_API_KEY` (`code: "MISSING_API_KEY"`).
+  - `500` — Unexpected request or auth error (`{ error: string }`).
+  - `503` — Missing `GEMINI_API_KEY` (`code: "MISSING_API_KEY"`), unavailable/deprecated model (`code: "MODEL_UNAVAILABLE"`), or invalid/unauthorized API key (`code: "INVALID_API_KEY"`).
+  - **Safe error logging**: Gemini request error logs pass messages through `sanitizeErrorMessage` (redacting the configured `GEMINI_API_KEY`, `key=`/`api_key=` query parameters, and `AIza...` tokens, truncated to 300 characters); JSON/schema parse errors log only `{ stage: "parse", errorName }` and never log raw receipt text; unexpected top-level errors log only `{ errorName }`.
 - **Shared pure helpers (`lib/receipt-image.ts`)**:
   - Browser-agnostic module shared by `components/receipt-scanner.tsx`, `app/api/receipts/parse/route.ts`, and Node Vitest tests.
   - Constants:
