@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.team/handoffs/*
+!.team/handoffs/_TEMPLATE.md
+.team/reviews/*
+!.team/reviews/_TEMPLATE.md
