@@ -2,7 +2,7 @@
 
 - **Jira**: `PS-8`
 - **Owner**: `backend`
-- **Status**: `BACKLOG`
+- **Status**: `DONE`
 - **Depends On**: `TASK-001`, Vercel project link / authentication
 - **Handoffs**: `.team/handoffs/TASK-008-backend-to-docs.md`
 

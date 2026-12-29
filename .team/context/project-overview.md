@@ -29,6 +29,7 @@ Live table bill-splitting and running net IOU ledger web application.
 - `lib/auth.ts` — Current profile & auth helpers
 - `lib/split-engine.ts` — Exact integer-cent bill splitting (Hamilton's Largest Remainder, proportional/equal/custom splits, minimal settlement transfers)
 - `lib/receipt-parser.ts` — Zod validation & normalization for parsed receipts
+- `lib/receipt-image.ts` — Shared pure receipt upload size guards (`4 MB` limit / `1.5 MB` target), MIME inference, progressive JPEG compression orchestrator, and non-JSON-safe OCR response parser
 - `lib/payment-links.ts`, `lib/format.ts`, `lib/types.ts` — Domain types and payment deep-link builders
 - `supabase/migrations/**` — Postgres schema, indexes, RLS policies, and RPCs
 - `.github/workflows/ci.yml` — GitHub Actions CI pipeline (no-comments, lint, typecheck, test, build)
@@ -36,6 +37,8 @@ Live table bill-splitting and running net IOU ledger web application.
 ### Tests (`tester` agent)
 - `lib/split-engine.test.ts`
 - `lib/receipt-parser.test.ts`
+- `lib/receipt-image.test.ts` — Unit tests for MIME inference, dimension scaling, progressive compression ladder, `4 MB` fallback guards, and non-JSON-safe response parsing
+- `tests/receipt-parse-route.test.ts` — Route handler tests for `POST /api/receipts/parse` auth, `4 MB` payload limit (`413`), empty/unsupported MIME (`400`), `image/jpg` normalization, and Gemini error handling
 - `tests/no-comments-guard.test.ts` — Unit & integration tests for the comment guardrail (`--diff` and `--base`)
 - `tests/heroui-foundation.test.ts` — HeroUI v3, Tailwind v4 CSS compilation, token contrast, `Providers`, and `ToastProvider` tests
 
