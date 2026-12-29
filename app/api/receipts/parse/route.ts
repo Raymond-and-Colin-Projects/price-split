@@ -5,17 +5,11 @@ import {
   normalizeParsedReceipt,
   RECEIPT_RESPONSE_JSON_SCHEMA,
 } from "@/lib/receipt-parser";
-
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-  "image/heic",
-  "image/heif",
-]);
-
-const MAX_BYTES = 6 * 1024 * 1024; // 6 MB
+import {
+  inferReceiptMimeType,
+  isAllowedReceiptMimeType,
+  RECEIPT_MAX_UPLOAD_BYTES,
+} from "@/lib/receipt-image";
 
 const RECEIPT_PROMPT = `Extract all line items and charges from this restaurant or retail receipt image.
 Rules:
@@ -49,7 +43,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const formData = await request.formData();
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid multipart form data. Please attach a receipt image." },
+        { status: 400 },
+      );
+    }
+
     const file = formData.get("image");
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -58,21 +61,39 @@ export async function POST(request: Request) {
       );
     }
 
-    if (file.size === 0 || file.size > MAX_BYTES) {
+    if (file.size === 0) {
       return NextResponse.json(
-        { error: "Image must be under 6 MB." },
+        {
+          error: "Attached receipt image is empty.",
+          code: "EMPTY_IMAGE",
+        },
         { status: 400 },
       );
     }
 
-    const mimeType = file.type || "image/jpeg";
-    if (!ALLOWED_MIME_TYPES.has(mimeType.toLowerCase())) {
+    if (file.size > RECEIPT_MAX_UPLOAD_BYTES) {
       return NextResponse.json(
-        { error: `Unsupported image type: ${mimeType}` },
+        {
+          error: "Image must be under 4 MB.",
+          code: "PAYLOAD_TOO_LARGE",
+        },
+        { status: 413 },
+      );
+    }
+
+    const mimeType = inferReceiptMimeType(file.type, file.name);
+    if (!mimeType || !isAllowedReceiptMimeType(mimeType)) {
+      return NextResponse.json(
+        {
+          error: mimeType
+            ? `Unsupported image type: ${mimeType.slice(0, 64)}`
+            : "Unsupported or unknown image type.",
+        },
         { status: 400 },
       );
     }
 
+    const geminiMimeType = mimeType === "image/jpg" ? "image/jpeg" : mimeType;
     const arrayBuffer = await file.arrayBuffer();
     const base64 = Buffer.from(arrayBuffer).toString("base64");
 
@@ -88,7 +109,7 @@ export async function POST(request: Request) {
             { text: RECEIPT_PROMPT },
             {
               inlineData: {
-                mimeType,
+                mimeType: geminiMimeType,
                 data: base64,
               },
             },

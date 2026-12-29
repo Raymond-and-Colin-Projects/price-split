@@ -7,7 +7,7 @@ Mobile-first live table bill-splitting and running net IOU tracker. Scan a QR co
 - **Framework**: Next.js `16.5.1` (App Router, `proxy.ts` request proxy, `cacheComponents: true`) with React `19.3.1` and TypeScript `5`
 - **UI & Styling**: Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), HeroUI v3 (`@heroui/react@^3.2.9`, `@heroui/styles@^3.2.9`), `next-themes@^0.4.6`, `lucide-react`, `qrcode.react`, `jsqr`
 - **Backend & Data**: Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with Postgres schema, RLS policies, Realtime, and atomic RPCs in `supabase/migrations/`
-- **Receipt OCR**: Google Gemini (`@google/genai`) via `POST /api/receipts/parse`
+- **Receipt OCR**: Google Gemini (`@google/genai`) via `POST /api/receipts/parse` (client-side progressive JPEG compression targeting `<= 1.5 MB`; `4 MB` max upload aligned with Vercel's 4.5 MB Serverless Function payload cap)
 - **Validation & Testing**: `zod`, `vitest` (`5.1.2`), `eslint` (`10`, `eslint-config-next`)
 
 ## Local Setup
