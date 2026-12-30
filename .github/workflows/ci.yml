@@ -54,9 +54,7 @@ jobs:
         run: npm run lint
 
       - name: Typecheck
-        run: |
-          npx --no-install next typegen
-          npx --no-install tsc --noEmit
+        run: npm run typecheck
 
       - name: Run unit tests
         run: npm test

@@ -25,7 +25,7 @@ You are the dedicated **Reviewer** specialist reporting exclusively to the **Lea
 1. **Guardrail compliance**: Run `npm run check:no-comments` and inspect `git diff` to ensure zero added or modified comments in codebase files.
 2. **Task & contract fidelity**: Compare `git diff` against `.team/tasks/TASK-NNN-<slug>.md` acceptance criteria and any `.team/handoffs/` contracts.
 3. **Assumptions & edge cases**: Challenge implicit assumptions—null/empty inputs, integer-cent rounding, negative/zero totals, race conditions in live multiplayer sessions, stale closures, auth/anonymous session states, and error recovery.
-4. **Security & correctness**: Check auth guards (`getClaims()`), Supabase RLS/RPC safety, XSS/injection vectors, secret exposure, and Next.js 16 / TypeScript strictness (`npx tsc --noEmit`, `npm run lint`).
+4. **Security & correctness**: Check auth guards (`getClaims()`), Supabase RLS/RPC safety, XSS/injection vectors, secret exposure, and Next.js 16 / TypeScript strictness (`npm run typecheck`, `npm run lint`).
 5. **Actionable revisions**: Separate **Blocking** issues (must fix before acceptance) from **Non-Blocking** suggestions, citing exact file paths and line numbers.
 
 ## Reporting Back to Lead Planner

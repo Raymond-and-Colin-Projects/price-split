@@ -8,9 +8,10 @@ This directory maintains shared context, plans, handoffs, reviews, bugs, and dec
 | :--- | :--- | :--- | :--- |
 | `.team/context/` | `<topic>.md` | Lead Planner, Docs | Persistent project architecture, conventions, and Jira sync state |
 | `.team/tasks/BOARD.md` | Fixed filename | Lead Planner | Master shared task list, owners, dependencies, statuses, and Jira keys |
-| `.team/tasks/` | `TASK-NNN-<slug>.md` | Lead Planner | Scoped task specification, acceptance criteria, and status log |
-| `.team/handoffs/` | `TASK-NNN-<from>-to-<to>.md` | Implementing agent -> Consumer agent | Ephemeral local API/type/UI/DB contracts passed between roles (gitignored except `_TEMPLATE.md`) |
-| `.team/reviews/` | `TASK-NNN-review-r<N>.md` | Reviewer | Ephemeral local diff audits, edge cases, and `APPROVED` / `CHANGES_REQUESTED` verdicts (gitignored except `_TEMPLATE.md`) |
+| `.team/tasks/` | `TASK-NNN-<slug>.md` | Lead Planner | Active or queued scoped task specifications, acceptance criteria, and status logs |
+| `.team/tasks/archive/` | `TASK-NNN-<slug>.md` | Lead Planner | Completed (`DONE`) task specifications archived after shipping so `.team/tasks/` stays high-signal |
+| `.team/handoffs/` | `TASK-NNN-<from>-to-<to>.md` | Implementing agent -> Consumer agent | Ephemeral local API/type/UI/DB contracts passed between roles (gitignored except `_TEMPLATE.md`; prune after task completes) |
+| `.team/reviews/` | `TASK-NNN-review-r<N>.md` | Reviewer | Ephemeral local diff audits, edge cases, and `APPROVED` / `CHANGES_REQUESTED` verdicts (gitignored except `_TEMPLATE.md`; prune after task completes) |
 | `.team/bugs/` | `BUG-NNN-<slug>.md` | Tester (filed), Lead Planner (triaged/synced) | Reproducible defect reports filed by Tester (never silently fixed by Tester) |
 | `.team/decisions/` | `DEC-NNN-<slug>.md` | Lead Planner | Pertinent choices escalated to and decided by the user |
 

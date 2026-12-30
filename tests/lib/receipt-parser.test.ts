@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeParsedReceipt } from "./receipt-parser";
+import { normalizeParsedReceipt } from "../../lib/receipt-parser";
 
 describe("normalizeParsedReceipt", () => {
   it("converts valid receipt JSON to exact integer cents with 0 discrepancy", () => {

@@ -19,6 +19,7 @@ const CI_WORKFLOW_PATH = path.resolve(
   process.cwd(),
   ".github/workflows/ci.yml",
 );
+const PACKAGE_JSON_PATH = path.resolve(process.cwd(), "package.json");
 const ISOLATED_GIT_ENV: NodeJS.ProcessEnv = {
   ...process.env,
   GIT_CONFIG_GLOBAL: os.devNull,
@@ -850,8 +851,7 @@ describe("GitHub Actions CI workflow (.github/workflows/ci.yml)", () => {
     const orderedCommands = [
       'node .agents/scripts/no-comments-guard.mjs --base "$BASE_REF"',
       "npm run lint",
-      "npx --no-install next typegen",
-      "npx --no-install tsc --noEmit",
+      "npm run typecheck",
       "npm test",
       "npm run build",
     ];
@@ -861,6 +861,16 @@ describe("GitHub Actions CI workflow (.github/workflows/ci.yml)", () => {
       expect(idx).toBeGreaterThan(lastIndex);
       lastIndex = idx;
     }
+
+    const packageJson = JSON.parse(fs.readFileSync(PACKAGE_JSON_PATH, "utf8")) as {
+      scripts?: Record<string, string>;
+    };
+    expect(packageJson.scripts?.typecheck).toContain("next typegen");
+    expect(packageJson.scripts?.typecheck).toContain("tsc --noEmit");
+    expect(packageJson.scripts?.verify).toContain("npm run check:no-comments");
+    expect(packageJson.scripts?.verify).toContain("npm run lint");
+    expect(packageJson.scripts?.verify).toContain("npm run typecheck");
+    expect(packageJson.scripts?.verify).toContain("npm test");
 
     expect(workflowText).toContain(
       "NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co",

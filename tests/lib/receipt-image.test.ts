@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { NormalizedReceipt } from "./receipt-parser";
+import type { NormalizedReceipt } from "../../lib/receipt-parser";
 import {
   compressReceiptWithEncoder,
   computeScaledDimensions,
@@ -14,7 +14,7 @@ import {
   shouldSkipReceiptCompression,
   validateReceiptUploadSize,
   type ReceiptApiResponseLike,
-} from "./receipt-image";
+} from "../../lib/receipt-image";
 
 function makeBlob(sizeBytes: number, type = "image/jpeg"): Blob {
   return new Blob([new Uint8Array(sizeBytes)], { type });

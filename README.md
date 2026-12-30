@@ -50,15 +50,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run build` | Build the production Next.js bundle |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Generate Next.js route/layout types and run TypeScript checking (`next typegen && tsc --noEmit`) |
 | `npm test` | Run the Vitest unit and integration test suite (`vitest run`) |
 | `npm run check:no-comments` | Verify zero added code comments in uncommitted working-tree changes (`--diff`) |
-
-Additional verification commands used in CI:
-
-```bash
-npx --no-install next typegen && npx --no-install tsc --noEmit
-node .agents/scripts/no-comments-guard.mjs --base <git-ref>
-```
+| `npm run verify` | Run all local quality checks (`check:no-comments`, `lint`, `typecheck`, `test`) |
 
 ## Continuous Integration
 
@@ -66,12 +61,16 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 1. **No added code comments** — `node .agents/scripts/no-comments-guard.mjs --base "$BASE_REF"` (with `fetch-depth: 0` full history)
 2. **Lint** — `npm run lint`
-3. **Typecheck** — `npx --no-install next typegen` + `npx --no-install tsc --noEmit`
+3. **Typecheck** — `npm run typecheck`
 4. **Unit tests** — `npm test`
 5. **Production build** — `npm run build` using placeholder `NEXT_PUBLIC_SUPABASE_*` values (no repository secrets required)
 
 ## Documentation
 
-- [Integration Notes](docs/integration-notes.md) — Environment variables, Supabase auth proxy & RPCs, receipt OCR contract, split engine, HeroUI v3 theming & providers, and CI/guardrail specifics
+- [Docs Index](docs/README.md) — Environment variables, request proxy & auth overview, and full documentation map:
+  - [Database & Domain Math](docs/database.md) — Supabase migrations, exact SQL line-range indexes (`0001`, `0002`), RLS/RPCs, split engine, and payment links
+  - [Receipt OCR](docs/receipt-ocr.md) — `POST /api/receipts/parse` contract, status codes, `lib/receipt-image.ts`, and `ReceiptScanner` behavior
+  - [Theming & HeroUI v3](docs/theming-heroui.md) — Tailwind v4 cascade, semantic theme tokens, providers, toast bridge, and UI caveats
+  - [CI & Guardrails](docs/ci-and-guardrails.md) — GitHub Actions CI, `npm run verify`, and no-comments guard CLI/helper behavior
 - [Project Overview](.team/context/project-overview.md) — Full tech stack, codebase map, and verification commands
-- [Engineering Conventions](.team/context/conventions.md) — Guardrails, Next.js 16 rules, HeroUI v3 & theme conventions, and integer-cent domain standards
+- [Engineering Conventions](.team/context/conventions.md) — Guardrails, Next.js 16 rules, HeroUI v3 conventions, and team role boundaries

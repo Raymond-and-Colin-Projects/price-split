@@ -6,7 +6,7 @@ import {
   type SplitItemInput,
   type SplitParticipantInput,
   type SplitSessionInput,
-} from "./split-engine";
+} from "../../lib/split-engine";
 
 function makeParticipant(
   id: string,
@@ -97,7 +97,6 @@ describe("computeSplit", () => {
     expect(result.discrepancyCents).toBe(0);
     expect(result.unclaimedItemIds).toHaveLength(0);
 
-    // Subtotals: p1 = 1800+400=2200, p2 = 2200+400=2600, p3 = 400
     expect(result.breakdowns.p1.baseSubtotalCents).toBe(2200);
     expect(result.breakdowns.p2.baseSubtotalCents).toBe(2600);
     expect(result.breakdowns.p3.baseSubtotalCents).toBe(400);
@@ -105,7 +104,6 @@ describe("computeSplit", () => {
     const sumOwed = result.orderedBreakdowns.reduce((s, b) => s + b.totalOwedCents, 0);
     expect(sumOwed).toBe(6695);
 
-    // Host paid everything -> p2 and p3 owe p1
     expect(result.transfers).toHaveLength(2);
     const totalTransfers = result.transfers.reduce((s, t) => s + t.amountCents, 0);
     expect(totalTransfers).toBe(result.breakdowns.p2.totalOwedCents + result.breakdowns.p3.totalOwedCents);
@@ -164,7 +162,6 @@ describe("computeSplit", () => {
     };
 
     const result = computeSplit(session, participants, [], []);
-    // Each owes $30 -> Alex +50, Bea +10, Cal -30, Dee -30
     expect(result.paidDiscrepancyCents).toBe(0);
     expect(result.transfers).toEqual([
       { debtorParticipantId: "p3", creditorParticipantId: "p1", amountCents: 3000 },
@@ -189,7 +186,7 @@ describe("computeSplit", () => {
       tip_split_mode: "proportional",
       fee_cents: 0,
       discount_cents: 0,
-      receipt_total_cents: 2500, // $2.00 discrepancy!
+      receipt_total_cents: 2500,
     };
 
     const result = computeSplit(session, participants, items, claims);

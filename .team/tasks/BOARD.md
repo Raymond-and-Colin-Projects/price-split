@@ -2,14 +2,15 @@
 
 Maintained exclusively by the **Lead Planner**.
 
-- **Active Goal**: Production deployed to Vercel (`https://price-split.vercel.app`, `TASK-008` / `PS-8` Done) and receipt compression / 4 MB Vercel payload guard shipped (`TASK-007` / `PS-7` Done). Next queued: HeroUI reference-backed UI redesign Waves 1–4 (`TASK-003`..`TASK-006` / `PS-3`..`PS-6`). See `.team/decisions/DEC-001-ci-and-ui-redesign-architecture.md` and `.team/decisions/DEC-003-vercel-deployment-and-receipt-compression.md`.
+- **Active Goal**: Optimize repo structure, modularize docs, consolidate tests under `tests/`, and run pre-wave `SessionRoom` refactor (`TASK-009` / `PS-9` In Progress on branch `refactor/agent-context-and-session-room`) ahead of HeroUI reference-backed UI redesign Waves 1–4 (`TASK-003`..`TASK-006` / `PS-3`..`PS-6`). See `.team/decisions/DEC-001-ci-and-ui-redesign-architecture.md` and `.team/decisions/DEC-003-vercel-deployment-and-receipt-compression.md`.
 - **Jira Sync**: Connected to Jira project `PS` (`price-split`) via local `twg` default auth profile (see `.team/context/jira-sync.md`).
 
 ## Active Tasks
 
 | Task ID | Jira | Title | Owner | Depends On | Status | Review | Tests | Docs |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TASK-003` | `PS-3` | Redesign Wave 1: Live Table Split Room (`/s/[code]`) | `frontend` | `DEC-002` (Mobbin activation) | `BLOCKED` | Pending | Pending | Pending |
+| `TASK-009` | `PS-9` | Optimize repo structure, docs modularity & pre-wave `SessionRoom` refactor | Lead Planner / Team | None | `IN_REVIEW` | Approved (r1) | Passed (149/149) | Done |
+| `TASK-003` | `PS-3` | Redesign Wave 1: Live Table Split Room (`/s/[code]`) | `frontend` | `TASK-009`, `DEC-002` (Mobbin activation) | `BLOCKED` | Pending | Pending | Pending |
 | `TASK-004` | `PS-4` | Redesign Wave 2: Balances Dashboard, Landing & Bottom Nav (`/`) | `frontend` | `TASK-003` | `BACKLOG` | Pending | Pending | Pending |
 | `TASK-005` | `PS-5` | Redesign Wave 3: New Split, Receipt Scanner & Join Flows | `frontend` | `TASK-004` | `BACKLOG` | Pending | Pending | Pending |
 | `TASK-006` | `PS-6` | Redesign Wave 4: Friend Ledger, Sessions, Placeholder, Account & Login | `frontend` | `TASK-005` | `BACKLOG` | Pending | Pending | Pending |

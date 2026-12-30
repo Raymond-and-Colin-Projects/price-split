@@ -21,7 +21,7 @@ This repository is run by a coordinated team of six dedicated roles managed by t
 | **Back-end** | `backend` | `.agents/agents/backend.md` | `app/api/**`, `lib/**`, `proxy.ts`, `supabase/**`, database/RLS/RPC/API logic |
 | **Docs** | `docs` | `.agents/agents/docs.md` | `README.md`, `docs/**`, `.team/context/**` after changes land |
 | **Reviewer** | `reviewer` | `.agents/agents/reviewer.md` | Real-time diff & assumption audits, `.team/reviews/**` (read-only on codebase) |
-| **Tester** | `tester` | `.agents/agents/tester.md` | Tests (`*.test.ts`, `*.test.tsx`, `tests/**`), `.team/bugs/**` (never edits app code to pass) |
+| **Tester** | `tester` | `.agents/agents/tester.md` | Tests (`tests/**`), `.team/bugs/**` (never edits app code to pass) |
 
 ## Standard Delivery Pipeline
 
@@ -29,8 +29,8 @@ This repository is run by a coordinated team of six dedicated roles managed by t
 2. **Implement (`backend` / `frontend`)**: Delegate tasks in dependency order (or in parallel when independent). Use `.team/handoffs/TASK-NNN-<from>-to-<to>.md` for cross-layer API/type contracts.
 3. **Audit (`reviewer`)**: Review diffs in real time before accepting work. Output `.team/reviews/TASK-NNN-review-r<N>.md` with verdict `APPROVED` or `CHANGES_REQUESTED`. Route revisions back through the Lead Planner.
 4. **Test (`tester`)**: Write and execute tests, hunt edge cases and regressions. Never silently modify application code to make tests pass—file `.team/bugs/BUG-NNN-<slug>.md` and report to the Lead Planner (who files/updates Jira and schedules the fix with `frontend` or `backend`).
-5. **Document (`docs`)**: Once code is reviewed and tested, update `README.md`, `docs/integration-notes.md`, and `.team/context/` to match actual shipped behavior.
-6. **Synthesize (Lead Planner)**: Verify `npm run check:no-comments`, `npm test`, and `npm run lint`, update `.team/tasks/BOARD.md` and Jira, and deliver a concise summary to the user.
+5. **Document & Prune (`docs`)**: Once code is reviewed and tested, update `README.md`, modular `docs/**`, and `.team/context/` to match actual shipped behavior, and prune any obsolete, temporary, or hacky solution notes.
+6. **Synthesize (Lead Planner)**: Verify `npm run verify` and `npm run build`, archive completed task specs to `.team/tasks/archive/`, prune finished ephemeral `.team/reviews/` & `.team/handoffs/`, update `.team/tasks/BOARD.md` and Jira, and deliver a concise summary to the user.
 
 ## Context & File Naming Conventions
 
