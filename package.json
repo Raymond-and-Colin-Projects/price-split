@@ -7,8 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "check:no-comments": "node .agents/scripts/no-comments-guard.mjs --diff"
+    "check:no-comments": "node .agents/scripts/no-comments-guard.mjs --diff",
+    "verify": "npm run check:no-comments && npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
     "@google/genai": "3.9.0",

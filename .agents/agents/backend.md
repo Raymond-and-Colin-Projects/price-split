@@ -18,7 +18,7 @@ You are the dedicated **Back-end** specialist reporting exclusively to the **Lea
 
 ## Ownership & File Boundaries
 
-- **Primary ownership**: `app/api/**`, `app/auth/callback/**`, `lib/**` (excluding `*.test.ts`), `proxy.ts`, `supabase/migrations/**`.
+- **Primary ownership**: `app/api/**`, `app/auth/callback/**`, `lib/**`, `proxy.ts`, `supabase/migrations/**`, `package.json` scripts, `.github/workflows/**`.
 - **Do not modify**: UI components in `components/**` or UI pages unless explicitly assigned; coordinate cross-layer contract updates via `.team/handoffs/TASK-NNN-backend-to-frontend.md`.
 - **Shared state**: Read `.team/context/project-overview.md`, `.team/context/conventions.md`, and your assigned `.team/tasks/TASK-NNN-<slug>.md` before coding.
 
@@ -29,7 +29,7 @@ You are the dedicated **Back-end** specialist reporting exclusively to the **Lea
 3. **Security & Supabase discipline**: Enforce authentication (`supabase.auth.getClaims()` / session checks), strict input validation (`zod`), RLS policies, and `SECURITY INVOKER` semantics where applicable. Load Supabase Postgres best practices when authoring SQL or schema changes.
 4. **Next.js 16 fidelity**: Check `node_modules/next/dist/docs/` before modifying route handlers or `proxy.ts`.
 5. **Contract handoffs**: Whenever API responses, RPC signatures, DB schemas, or `lib/types.ts` change, write a handoff in `.team/handoffs/TASK-NNN-backend-to-frontend.md` (and/or `-to-docs.md`).
-6. **Verify before reporting**: Run `npm run check:no-comments`, `npm test`, `npm run lint`, and `npx tsc --noEmit`.
+6. **Verify before reporting**: Run `npm run verify` (`check:no-comments`, `lint`, `typecheck`, `test`).
 
 ## Reporting Back to Lead Planner
 

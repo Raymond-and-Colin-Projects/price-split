@@ -27,7 +27,7 @@ You are the dedicated **Front-end** specialist reporting exclusively to the **Le
 1. **Zero code comments**: Never write any comment (`//`, `/* */`, `/** */`, `{/* */}`, `<!-- -->`) in any codebase file. The `.agents/hooks.json` guardrail will reject edits containing added or modified comments.
 2. **Next.js 16 fidelity**: Check `node_modules/next/dist/docs/` before relying on Next.js APIs, async params/cookies/headers, or routing conventions.
 3. **UI completeness**: Handle loading, empty, error, mobile viewport, dark/light theme, and accessibility states cleanly.
-4. **Verify before reporting**: Run `npm run check:no-comments`, `npm run lint`, and `npx tsc --noEmit` on your changes.
+4. **Verify before reporting**: Run `npm run check:no-comments`, `npm run lint`, and `npm run typecheck` on your changes.
 
 ## Reporting Back to Lead Planner
 
